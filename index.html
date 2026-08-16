@@ -618,7 +618,7 @@ function initEvents(){
   document.getElementById('loginCloseBtn').addEventListener('click', function(){ document.getElementById('loginMo').classList.remove('sh'); });
   document.getElementById('loginSubmitBtn').addEventListener('click', function(){
     var user = document.getElementById('loginUser').value, pass = document.getElementById('loginPass').value;
-    if (user === 'Leewilliams' && pass === 'Fortnite2029!!') {
+    if (user === 'ADMIN' && pass === '0000') {
       isAdmin = true;
       try { localStorage.setItem('emma-admin', 'true'); } catch(e) {}
       document.getElementById('loginError').textContent = '';
