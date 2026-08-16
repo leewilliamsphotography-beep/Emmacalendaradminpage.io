@@ -18,15 +18,19 @@
   --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --text-muted: #64748b;
   --border: #e2e8f0; --accent: #c2185b; --accent-hover: #a0174c;
   --input-bg: #f1f5f9; --accent-rgb: 194, 24, 91;
+  --comp-rgb: 24, 194, 127;
+  --texture-color: rgba(var(--comp-rgb), 0.15);
 }
 .app.dark {
   --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --text-muted: #94a3b8;
   --border: #334155; --accent: #c2185b; --accent-hover: #a0174c; --input-bg: #0f172a; --accent-rgb: 194, 24, 91;
+  --texture-color: rgba(var(--comp-rgb), 0.1);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-system,sans-serif;overscroll-behavior:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:var(--bg);color:var(--text)}
 .app{display:flex;flex-direction:column;height:100%;height:100dvh;max-width:100%;position:relative;overflow:hidden;background:var(--bg);transition:background 0.3s ease;}
 .bg-anim{position:absolute;inset:0;z-index:0;background:var(--bg)}
+.bg-texture{position:absolute;inset:0;z-index:0;pointer-events:none;background-color:transparent;background-size:24px 24px;opacity:1;transition:opacity 0.3s ease, background-color 0.3s ease;}
 .safe-top{height:env(safe-area-inset-top,0px);flex-shrink:0;background:var(--bg);z-index:1;position:relative;transition:background 0.3s ease}
 .safe-bottom{height:env(safe-area-inset-bottom,0px);flex-shrink:0;position:relative;z-index:1;background:var(--bg)}
 .hdr{padding:24px 16px 16px;text-align:center;flex-shrink:0;position:relative;z-index:1;background:var(--bg)}
@@ -43,7 +47,7 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
 .cw{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative;z-index:1;overscroll-behavior:contain}
 .dh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 8px;margin-bottom:8px}
 .dht{text-align:center;font-weight:600;font-size:12px;padding:10px 0;border-radius:8px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);}
-.grid-wrap{position:relative;padding:0 8px 8px}
+.grid-wrap{position:relative;padding:0 8px 90px; /* Extra padding to prevent FAB overlap */ }
 .color-wash{position:absolute;inset:-24px;border-radius:24px;opacity:0;pointer-events:none;z-index:2;transition:opacity .4s ease;transform:scale(0.6)}
 .color-wash.active{opacity:1;transform:scale(1.15)}
 .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;contain:layout style;position:relative;z-index:1;transition:opacity .32s cubic-bezier(.4,0,.2,1),transform .32s cubic-bezier(.4,0,.2,1)}
@@ -60,15 +64,30 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
 .c .b.cancelled { background: #ef4444 !important; color: #fff !important; text-decoration: line-through; opacity: 0.8; }
 .c .b.past { opacity: 0.4; }
 .c.holiday {border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);}
-.c.holiday::before {content: ''; position: absolute; inset: 0; border-radius: 12px; background: radial-gradient(circle at center, rgba(var(--accent-rgb), 0.1) 0%, transparent 70%); pointer-events: none; z-index: 0;}
+.c.holiday::before {content: ''; position: absolute; inset: 0; border-radius: 12px; background: radial-gradient(circle at center, rgba(99, 102, 241, 0.1) 0%, transparent 70%); pointer-events: none; z-index: 0;}
 .ft{display:none;}
-.menu-btn, .quick-view-btn, .chat-btn{position:absolute;top:env(safe-area-inset-top,0px);margin-top:20px;width:44px;height:44px;border:none;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--text-muted);border:1px solid var(--border);transition:color 0.2s, border-color 0.2s;z-index:2;}
+
+.menu-btn, .quick-view-btn{position:absolute;top:env(safe-area-inset-top,0px);margin-top:20px;width:44px;height:44px;border:none;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--text-muted);border:1px solid var(--border);transition:color 0.2s, border-color 0.2s;z-index:2;}
 .menu-btn{left:16px;} 
 .quick-view-btn{right:16px;}
-.chat-btn{right:72px;}
-.menu-btn:hover, .quick-view-btn:hover, .chat-btn:hover{color:var(--accent);border-color:var(--accent)}
+.menu-btn:hover, .quick-view-btn:hover{color:var(--accent);border-color:var(--accent)}
 
-.chat-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 9px; display: none; align-items: center; justify-content: center; padding: 0 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+/* Floating Chat Button (Bottom Right) */
+.chat-btn{
+  position:absolute;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 24px);
+  right:16px;
+  width:56px;height:56px;border:none;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--accent);color:#fff;
+  box-shadow:0 4px 12px rgba(var(--accent-rgb), 0.4);
+  transition:transform .12s, background .2s;
+  z-index:15;
+}
+.chat-btn svg { width: 24px; height: 24px; }
+.chat-btn:active{transform:scale(.9);background:var(--accent-hover)}
+
+.chat-badge { position: absolute; top: 0px; right: 0px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; border-radius: 10px; display: none; align-items: center; justify-content: center; padding: 0 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.3); border: 2px solid var(--accent); }
 
 .mo{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .mo.sh{opacity:1;pointer-events:auto}
@@ -123,6 +142,14 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
 .backup-btn:hover { background: var(--bg); }
 .exp-btn { border-color: #10b981; color: #10b981; } .imp-btn { border-color: #f59e0b; color: #f59e0b; } .logout-btn { border-color: #ef4444; color: #ef4444; } .toggle-theme-btn { border-color: var(--accent); color: var(--accent); }
 
+.changelog-box { background: var(--bg); padding: 16px; border-radius: 14px; border: 1px solid var(--border); font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; }
+.changelog-box strong { color: var(--text); display: block; margin-bottom: 8px; font-size: 16px; }
+.changelog-box ul { list-style: disc; padding-left: 20px; margin: 0; }
+
+/* Z-Index Fixes for Dropdowns */
+#accentSelect { position: relative; z-index: 30; }
+#textureSelect { position: relative; z-index: 20; }
+
 /* Chat UI */
 #chatMo .ms { display: flex; flex-direction: column; height: 85vh; }
 .chat-role-toggle { display:flex; gap:12px; margin-bottom:16px; }
@@ -167,8 +194,8 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
 @media(min-width:640px){ .app{max-width:640px} .hdr{padding:20px 24px 16px}.hdr h1{font-size:28px} .c{min-height:clamp(80px,11vw,96px);padding:12px;border-radius:14px;gap:6px} .c .n{font-size:clamp(18px,2.4vw,22px)} .c .b{font-size:clamp(11px,1.3vw,13px);padding:6px 10px;border-radius:8px} .dht{font-size:15px;padding:12px 0;border-radius:10px} .dh,.grid-wrap{gap:10px;padding-left:16px;padding-right:16px} .nav button{width:48px;height:48px;font-size:24px}.nav .ml{font-size:22px;padding:14px 28px} .ms{max-width:600px} .dl-circle{width:48px;height:48px;font-size:20px;border-radius:14px} .dl-date-text{font-size:20px}.dl-pill{font-size:16px;padding:10px 18px} }
 @media(min-width:900px){ .app{max-width:800px} .hdr{padding:24px 24px 20px}.hdr h1{font-size:32px} .c{min-height:clamp(96px,10vw,116px);padding:14px;border-radius:16px;gap:7px} .c .n{font-size:clamp(20px,2.2vw,24px)} .c .b{font-size:clamp(12px,1.1vw,14px);padding:7px 12px;border-radius:10px} .dht{font-size:16px;padding:14px 0} .dh,.grid-wrap{gap:12px;padding-left:20px;padding-right:20px} .nav{padding:12px 20px 8px}.nav button{width:52px;height:52px;font-size:26px} .nav .ml{font-size:26px} .color-wash{inset:-40px;border-radius:40px} .mo{align-items:center} .ms{border-radius:20px;max-height:85vh;max-width:650px;padding:32px 32px calc(32px + env(safe-area-inset-bottom,0px))} .mt{font-size:24px}.md{font-size:16px;margin-bottom:20px} .me-item{padding:18px 22px;gap:16px;border-radius:14px} .mec{width:18px;height:18px}.mel-label{font-size:16px} .met{font-size:11px;padding:5px 10px} .mar{gap:12px}.mi{height:54px;font-size:16px;border-radius:12px} .mcb{width:40px;height:40px}.mab{height:54px;font-size:16px;border-radius:12px} .mcl{height:54px;font-size:16px;border-radius:12px;margin-top:12px} .dl-circle{width:52px;height:52px;font-size:22px;border-radius:16px} .dl-date-text{font-size:22px}.dl-pill{font-size:16px;padding:8px 16px} }
 @media(min-width:1200px){ .app{max-width:960px} .hdr{padding:28px 28px 24px}.hdr h1{font-size:36px} .c{min-height:clamp(108px,9vw,128px);padding:16px;border-radius:18px;gap:8px} .c .n{font-size:clamp(22px,2vw,26px)} .c .b{font-size:clamp(13px,1vw,15px);padding:8px 14px;border-radius:12px} .dht{font-size:17px;padding:14px 0} .dh,.grid-wrap{gap:14px;padding-left:24px;padding-right:24px} .nav button{width:56px;height:56px;font-size:28px} .nav .ml{font-size:28px} .ms{max-width:750px} }
-@media(max-height:440px) and (orientation:landscape){ .safe-top,.safe-bottom{height:0} .hdr{padding:4px 12px}.hdr h1{font-size:14px}.hdr .sub{display:none} .nav{padding:2px 8px}.nav button{width:36px;height:36px;font-size:14px}.nav .ml{font-size:14px;padding:4px 10px} .ft{display:none} .dht{font-size:10px;padding:2px 0} .dh,.grid-wrap{gap:4px;padding:0 4px}.grid-wrap{padding-bottom:4px} .c{min-height:36px!important;padding:2px;gap:1px;border-radius:6px} .c .n{font-size:11px}.c .b{font-size:6px;padding:1px 2px;line-height:1.2;border-radius:3px} .color-wash{inset:-12px;border-radius:12px} .dl-circle{width:28px;height:28px;font-size:12px;border-radius:6px} .dl-date-text{font-size:14px}.dl-pills{padding-left:36px} .dl-pill{font-size:12px;padding:4px 10px}.dl-summary{font-size:12px;padding:2px 0 8px} .dl-group{padding:6px 0 4px} .menu-btn, .quick-view-btn, .chat-btn { width: 32px; height: 32px; margin-top: 6px; } .menu-btn svg, .quick-view-btn svg, .chat-btn svg { width: 16px; height: 16px; } .quick-view-btn{right:12px} .chat-btn{right:52px} }
-@media(min-height:441px) and (max-height:580px) and (orientation:landscape){ .safe-top,.safe-bottom{height:0} .hdr{padding:6px 14px}.hdr h1{font-size:18px}.hdr .sub{font-size:10px} .nav{padding:4px 10px}.nav button{width:40px;height:40px;font-size:18px}.nav .ml{font-size:16px;padding:4px 12px} .dht{font-size:11px;padding:4px 0} .dh,.grid-wrap{gap:4px;padding:0 8px}.grid-wrap{padding-bottom:4px} .c{min-height:48px!important;padding:4px;gap:2px;border-radius:8px} .c .n{font-size:13px}.c .b{font-size:7px;padding:2px 3px;line-height:1.2;border-radius:4px} .color-wash{inset:-16px;border-radius:16px} .dl-circle{width:32px;height:32px;font-size:14px;border-radius:8px} .dl-date-text{font-size:15px}.dl-pills{padding-left:42px} .dl-pill{font-size:12px;padding:4px 12px} }
+@media(max-height:440px) and (orientation:landscape){ .safe-top,.safe-bottom{height:0} .hdr{padding:4px 12px}.hdr h1{font-size:14px}.hdr .sub{display:none} .nav{padding:2px 8px}.nav button{width:36px;height:36px;font-size:14px}.nav .ml{font-size:14px;padding:4px 10px} .ft{display:none} .dht{font-size:10px;padding:2px 0} .dh,.grid-wrap{gap:4px;padding:0 4px}.grid-wrap{padding-bottom:60px} .c{min-height:36px!important;padding:2px;gap:1px;border-radius:6px} .c .n{font-size:11px}.c .b{font-size:6px;padding:1px 2px;line-height:1.2;border-radius:3px} .color-wash{inset:-12px;border-radius:12px} .dl-circle{width:28px;height:28px;font-size:12px;border-radius:6px} .dl-date-text{font-size:14px}.dl-pills{padding-left:36px} .dl-pill{font-size:12px;padding:4px 10px}.dl-summary{font-size:12px;padding:2px 0 8px} .dl-group{padding:6px 0 4px} .menu-btn, .quick-view-btn { width: 32px; height: 32px; margin-top: 6px; } .menu-btn svg, .quick-view-btn svg { width: 16px; height: 16px; } .chat-btn { width: 40px; height: 40px; bottom: 10px; right: 10px; } .chat-btn svg { width: 18px; height: 18px; } }
+@media(min-height:441px) and (max-height:580px) and (orientation:landscape){ .safe-top,.safe-bottom{height:0} .hdr{padding:6px 14px}.hdr h1{font-size:18px}.hdr .sub{font-size:10px} .nav{padding:4px 10px}.nav button{width:40px;height:40px;font-size:18px}.nav .ml{font-size:16px;padding:4px 12px} .dht{font-size:11px;padding:4px 0} .dh,.grid-wrap{gap:4px;padding:0 8px}.grid-wrap{padding-bottom:60px} .c{min-height:48px!important;padding:4px;gap:2px;border-radius:8px} .c .n{font-size:13px}.c .b{font-size:7px;padding:2px 3px;line-height:1.2;border-radius:4px} .color-wash{inset:-16px;border-radius:16px} .dl-circle{width:32px;height:32px;font-size:14px;border-radius:8px} .dl-date-text{font-size:15px}.dl-pills{padding-left:42px} .dl-pill{font-size:12px;padding:4px 12px} }
 @media(min-height:581px) and (max-height:720px) and (min-width:768px) and (orientation:landscape){ .safe-top,.safe-bottom{height:0} .hdr{padding:8px 16px}.hdr h1{font-size:20px}.hdr .sub{font-size:12px} .nav{padding:6px 12px}.ft{display:none} .c{min-height:64px!important;padding:6px;gap:2px} .c .n{font-size:15px}.c .b{font-size:8px;padding:2px 4px} .dht{font-size:12px;padding:6px 0}.dh,.grid-wrap{gap:6px} }
 @media(min-width:1200px) and (orientation:landscape){.ft{display:none}}
 @media(prefers-reduced-motion:reduce){ .cg,.color-wash,.mo .ms, .app, .quick-view-btn {transition:none!important; animation: none!important;} *{transition-duration:0s!important;animation-duration:0s!important} }
@@ -179,14 +206,11 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
 <!-- Main App -->
 <div class="app" id="app">
   <div class="bg-anim" id="bgA"></div>
+  <div class="bg-texture" id="bgTexture"></div>
   <div class="safe-top" id="safeTop"></div>
+  
   <button class="menu-btn" id="menuBtn" aria-label="Menu">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-  </button>
-  
-  <button class="chat-btn" id="chatBtn" aria-label="Messages">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-    <span class="chat-badge" id="chatBadge">0</span>
   </button>
   
   <button class="quick-view-btn" id="quickViewBtn" aria-label="Quick View">
@@ -208,6 +232,12 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
     <div class="ft" id="ftH"></div>
   </div>
   <div class="safe-bottom"></div>
+  
+  <!-- Floating Chat Button -->
+  <button class="chat-btn" id="chatBtn" aria-label="Messages">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    <span class="chat-badge" id="chatBadge">0</span>
+  </button>
 </div>
 
 <div class="mo" id="mo">
@@ -290,6 +320,7 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
   </div>
 </div>
 
+<!-- Hamburger Menu -->
 <div class="mo" id="cMo">
   <div class="ms">
     <div class="mh"></div><div class="mt">Menu & Settings</div>
@@ -299,6 +330,12 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
     <div class="rep-select" id="accentSelect" style="margin-bottom: 16px;">
       <div class="rep-current" id="accentCurrent">Pink &#9662;</div>
       <div class="rep-dropdown" id="accentDropdown"></div>
+    </div>
+    
+    <div class="mt" style="font-size: 16px; margin-bottom: 16px;">Background Texture</div>
+    <div class="rep-select" id="textureSelect" style="margin-bottom: 16px;">
+      <div class="rep-current" id="textureCurrent">Solid &#9662;</div>
+      <div class="rep-dropdown" id="textureDropdown"></div>
     </div>
     
     <div class="m-divider"></div>
@@ -312,6 +349,19 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
     <button class="backup-btn imp-btn" id="impData">Import Local Data</button>
     <button class="backup-btn toggle-theme-btn" id="toggleDarkModeBtn" style="margin-top: 16px;">Enable Dark Mode</button>
     
+    <div class="m-divider"></div>
+    <div class="mt" style="font-size: 16px; margin-bottom: 16px;">Changelog</div>
+    <div class="changelog-box">
+        <strong>Version 1.0.0</strong>
+        <ul>
+            <li>Opening calendar animation</li>
+            <li>App color themes</li>
+            <li>Background textures</li>
+            <li>Live messaging with Admin</li>
+            <li>Local backup & restore</li>
+        </ul>
+    </div>
+    
     <div style="text-align:center; padding: 20px 0; border-top:1px solid var(--border); margin-top:24px;">
       <div style="font-size:16px; font-weight:700; color:var(--text);">Emma's Calendar</div>
       <div style="font-size:13px; color:var(--text-muted); margin-top:8px;">Designed &amp; Developed by Lee Williams</div>
@@ -320,6 +370,7 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
   </div>
 </div>
 
+<!-- Login Modal -->
 <div class="mo" id="loginMo">
   <div class="ms" style="text-align:center;">
     <div class="mh"></div><div class="mt">Admin Login</div><div class="md">Enter credentials to add or delete events.</div>
@@ -378,17 +429,17 @@ try { firebase.initializeApp(firebaseConfig); db = firebase.database(); } catch(
 
 // --- ACCENT COLORS ---
 var accents = {
-  pink: { name: 'Pink', c: '#c2185b', d: '#a0174c', rgb: '194, 24, 91' },
-  blue: { name: 'Blue', c: '#1565c0', d: '#0d47a1', rgb: '21, 101, 192' },
-  green: { name: 'Green', c: '#2e7d32', d: '#1b5e20', rgb: '46, 125, 50' },
-  purple: { name: 'Purple', c: '#7b1fa2', d: '#4a148c', rgb: '123, 31, 162' },
-  orange: { name: 'Orange', c: '#e65100', d: '#bf360c', rgb: '230, 81, 0' },
-  red: { name: 'Red', c: '#c62828', d: '#b71c1c', rgb: '198, 40, 40' },
-  teal: { name: 'Teal', c: '#00897b', d: '#00695c', rgb: '0, 137, 123' },
-  cyan: { name: 'Cyan', c: '#0288d1', d: '#01579b', rgb: '2, 136, 209' },
-  indigo: { name: 'Indigo', c: '#3949ab', d: '#1a237e', rgb: '57, 73, 171' },
-  brown: { name: 'Brown', c: '#5d4037', d: '#3e2723', rgb: '93, 64, 55' },
-  blueGrey: { name: 'Blue Grey', c: '#546e7a', d: '#37474f', rgb: '84, 110, 122' }
+  pink: { name: 'Pink', c: '#c2185b', d: '#a0174c', rgb: '194, 24, 91', comp: '24, 194, 127' },
+  blue: { name: 'Blue', c: '#1565c0', d: '#0d47a1', rgb: '21, 101, 192', comp: '192, 112, 21' },
+  green: { name: 'Green', c: '#2e7d32', d: '#1b5e20', rgb: '46, 125, 50', comp: '125, 46, 121' },
+  purple: { name: 'Purple', c: '#7b1fa2', d: '#4a148c', rgb: '123, 31, 162', comp: '70, 162, 31' },
+  orange: { name: 'Orange', c: '#e65100', d: '#bf360c', rgb: '230, 81, 0', comp: '0, 149, 230' },
+  red: { name: 'Red', c: '#c62828', d: '#b71c1c', rgb: '198, 40, 40', comp: '40, 198, 198' },
+  teal: { name: 'Teal', c: '#00897b', d: '#00695c', rgb: '0, 137, 123', comp: '123, 0, 0' },
+  cyan: { name: 'Cyan', c: '#0288d1', d: '#01579b', rgb: '2, 136, 209', comp: '209, 75, 2' },
+  indigo: { name: 'Indigo', c: '#3949ab', d: '#1a237e', rgb: '57, 73, 171', comp: '155, 171, 57' },
+  brown: { name: 'Brown', c: '#5d4037', d: '#3e2723', rgb: '93, 64, 55', comp: '55, 84, 93' },
+  blueGrey: { name: 'Blue Grey', c: '#546e7a', d: '#37474f', rgb: '84, 110, 122', comp: '122, 96, 84' }
 };
 var currentAccent = 'pink';
 try { currentAccent = localStorage.getItem('emma-accent') || 'pink'; } catch(e) {}
@@ -398,6 +449,7 @@ function applyAccent() {
   document.documentElement.style.setProperty('--accent', a.c);
   document.documentElement.style.setProperty('--accent-hover', a.d);
   document.documentElement.style.setProperty('--accent-rgb', a.rgb);
+  document.documentElement.style.setProperty('--comp-rgb', a.comp);
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', a.c);
   
@@ -407,6 +459,30 @@ function applyAccent() {
   }
 }
 applyAccent();
+
+// --- TEXTURES (Static Only) ---
+var textures = {
+  solid: { name: 'Solid', css: 'none', size: 'auto' },
+  dots: { name: 'Dots', css: 'radial-gradient(var(--texture-color) 1.5px, transparent 1.5px)', size: '24px 24px' },
+  grid: { name: 'Grid', css: 'linear-gradient(var(--texture-color) 1px, transparent 1px), linear-gradient(90deg, var(--texture-color) 1px, transparent 1px)', size: '24px 24px' },
+  diagonal: { name: 'Diagonal', css: 'repeating-linear-gradient(45deg, var(--texture-color) 0, var(--texture-color) 1px, transparent 1px, transparent 12px)', size: 'auto' },
+  crosshatch: { name: 'Crosshatch', css: 'repeating-linear-gradient(45deg, var(--texture-color) 0, var(--texture-color) 1px, transparent 1px, transparent 10px), repeating-linear-gradient(-45deg, var(--texture-color) 0, var(--texture-color) 1px, transparent 1px, transparent 10px)', size: 'auto' }
+};
+var currentTexture = 'solid';
+try { currentTexture = localStorage.getItem('emma-texture') || 'solid'; } catch(e) {}
+
+function applyTexture() {
+  var t = textures[currentTexture] || textures.solid;
+  var el = document.getElementById('bgTexture');
+  if (el) {
+    el.style.backgroundImage = t.css;
+    el.style.backgroundSize = t.size;
+    el.style.animation = 'none';
+  }
+  var curr = document.getElementById('textureCurrent');
+  if (curr) curr.innerHTML = t.name + ' &#9662;';
+}
+applyTexture();
 
 var darkMode = false;
 try { darkMode = localStorage.getItem('emma-dm') === 'true'; } catch(e) {}
@@ -447,11 +523,7 @@ var pc=0;
 var cSt=document.createElement('style');cSt.id='cs';
 (function(){
   var s='';
-  for(var i=0;i<CL.length;i++) {
-    var txtCol2 = CL[i].darkText ? '#1a1a1a' : '#fff';
-    var sh2 = (txtCol2==='#fff') ? '0 1px 1px rgba(0,0,0,0.2)' : 'none';
-    s+='.b-c-'+i+'{background:'+CL[i].g+'; color:'+txtCol2+'; text-shadow:'+sh2+'}';
-  }
+  for(var i=0;i<CL.length;i++) { s+='.b-c-'+i+'{background:'+CL[i].g+'; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,0.2)}'; }
   cSt.textContent=s;
 })();
 document.head.appendChild(cSt);
@@ -839,6 +911,27 @@ function initEvents(){
     });
   }
 
+  var texDrop = document.getElementById('textureDropdown');
+  if (texDrop) {
+    var texHtml = '';
+    Object.keys(textures).forEach(function(key) {
+      texHtml += '<div class="rep-item" data-texture="'+key+'">'+textures[key].name+'</div>';
+    });
+    texDrop.innerHTML = texHtml;
+    
+    setupDropdown('textureCurrent', 'textureDropdown');
+
+    texDrop.querySelectorAll('.rep-item').forEach(function(item) {
+      item.addEventListener('click', function() {
+        var key = this.getAttribute('data-texture');
+        currentTexture = key;
+        try { localStorage.setItem('emma-texture', key); } catch(e) {}
+        applyTexture();
+        closeAllDropdowns();
+      });
+    });
+  }
+
   updateAdminUI();
   document.getElementById('loginBtn').addEventListener('click', function(){ document.getElementById('cMo').classList.remove('sh'); document.getElementById('loginMo').classList.add('sh'); });
   document.getElementById('loginCloseBtn').addEventListener('click', function(){ document.getElementById('loginMo').classList.remove('sh'); });
@@ -926,7 +1019,8 @@ function initEvents(){
   for (var h = 8; h <= 22; h++) { for (var min = 0; min < 60; min += 30) {
       var timeVal = (h < 10 ? '0' + h : h) + ':' + (min === 0 ? '00' : min);
       var ampm = h >= 12 ? 'PM' : 'AM'; var hr12 = h % 12; if (hr12 === 0) hr12 = 12;
-      timeHtml += '<div class="rep-item" data-time="'+timeVal+'">'+hr12 + ':' + (min === 0 ? '00' : min) + ' ' + ampm+'</div>';
+      var timeText = hr12 + ':' + (min === 0 ? '00' : min) + ' ' + ampm;
+      timeHtml += '<div class="rep-item" data-time="'+timeVal+'">'+timeText+'</div>';
   }}
   document.getElementById('timeDropdown').innerHTML = timeHtml;
   
@@ -1115,7 +1209,8 @@ function aE() {
 function rG(){$gC.innerHTML=bGH(cM)}
 
 document.getElementById('dh').innerHTML=
-  '<div class="dht">Mon</div><div class="dht">Tue</div><div class="dht">Wed</div><div class="dht">Thu</div><div class="dht">Fri</div><div class="dht">Sat</div><div class="dht">Sun</div>';
+  '<div class="dht">Mon</div><div class="dht">Tue</div><div class="dht">Wed</div>'+
+  '<div class="dht">Thu</div><div class="dht">Fri</div><div class="dht">Sat</div><div class="dht">Sun</div>';
 
 initRefs(); initEvents(); 
 
