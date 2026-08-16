@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#c2185b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Emma's Calendar | Admin</title>
@@ -16,12 +16,12 @@
 <style>
 :root {
   --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --text-muted: #64748b;
-  --border: #e2e8f0; --accent: #4f46e5; --accent-hover: #4338ca;
-  --input-bg: #f1f5f9;
+  --border: #e2e8f0; --accent: #c2185b; --accent-hover: #a0174c;
+  --input-bg: #f1f5f9; --accent-rgb: 194, 24, 91;
 }
 .app.dark {
   --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --text-muted: #94a3b8;
-  --border: #334155; --accent: #6366f1; --accent-hover: #818cf8; --input-bg: #0f172a;
+  --border: #334155; --accent: #c2185b; --accent-hover: #a0174c; --input-bg: #0f172a; --accent-rgb: 194, 24, 91;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-system,sans-serif;overscroll-behavior:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:var(--bg);color:var(--text)}
@@ -60,13 +60,15 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
 .c .b.cancelled { background: #ef4444 !important; color: #fff !important; text-decoration: line-through; opacity: 0.8; }
 .c .b.past { opacity: 0.4; }
 .c.holiday {border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);}
-.c.holiday::before {content: ''; position: absolute; inset: 0; border-radius: 12px; background: radial-gradient(circle at center, rgba(99, 102, 241, 0.1) 0%, transparent 70%); pointer-events: none; z-index: 0;}
+.c.holiday::before {content: ''; position: absolute; inset: 0; border-radius: 12px; background: radial-gradient(circle at center, rgba(var(--accent-rgb), 0.1) 0%, transparent 70%); pointer-events: none; z-index: 0;}
 .ft{display:none;}
 .menu-btn, .quick-view-btn, .chat-btn{position:absolute;top:env(safe-area-inset-top,0px);margin-top:20px;width:44px;height:44px;border:none;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--text-muted);border:1px solid var(--border);transition:color 0.2s, border-color 0.2s;z-index:2;}
 .menu-btn{left:16px;} 
 .quick-view-btn{right:16px;}
 .chat-btn{right:72px;}
 .menu-btn:hover, .quick-view-btn:hover, .chat-btn:hover{color:var(--accent);border-color:var(--accent)}
+
+.chat-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 9px; display: none; align-items: center; justify-content: center; padding: 0 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
 
 .mo{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .mo.sh{opacity:1;pointer-events:auto}
@@ -132,8 +134,11 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
 .chat-msg.them { align-self: flex-start; background: var(--card); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
 .chat-sender { font-size: 11px; font-weight: 700; opacity: 0.8; text-transform: uppercase; }
 .chat-text { font-size: 14px; font-weight: 500; line-height: 1.3; word-wrap: break-word; white-space: pre-wrap; }
-.chat-input-row { display:flex; gap:12px; }
+.chat-img { max-width: 220px; max-height: 220px; border-radius: 8px; margin-top: 4px; cursor: pointer; display: block; }
+.chat-input-row { display:flex; gap:12px; align-items:center; }
 .chat-input-row .mi { flex: 1; margin-bottom: 0; }
+.chat-attach-btn { width: 48px; height: 48px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
+.chat-attach-btn:hover { color: var(--accent); border-color: var(--accent); }
 
 #jumpMo .ms, #cMo .ms, #quickViewMo .ms, #loginMo .ms, #chatMo .ms { background:var(--card); box-shadow:0 -10px 40px rgba(0,0,0,0.1); }
 .j-y-btn { width:44px;height:44px;border-radius:12px;cursor:pointer;font-size:16px;color:var(--text); background:var(--card);border:1px solid var(--border); transition:border-color 0.2s; }
@@ -181,6 +186,7 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
   
   <button class="chat-btn" id="chatBtn" aria-label="Messages">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    <span class="chat-badge" id="chatBadge">0</span>
   </button>
   
   <button class="quick-view-btn" id="quickViewBtn" aria-label="Quick View">
@@ -217,7 +223,7 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
       <div class="rep-dropdown" id="timeDropdown"></div>
     </div>
     <div class="rep-select" id="colorSelect" style="margin-bottom: 16px;">
-      <div class="rep-current" id="colorCurrent" data-ci="0">Indigo &#9662;</div>
+      <div class="rep-current" id="colorCurrent" data-ci="0">Red &#9662;</div>
       <div class="rep-dropdown" id="colorDropdown"></div>
     </div>
     <div class="rep-select" id="repSelect">
@@ -271,17 +277,29 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
     <div id="chatScroll"></div>
     
     <div class="chat-input-row">
+      <button class="chat-attach-btn" id="chatAttachBtn" style="display: none;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+      </button>
       <input class="mi" id="chatInput" type="text" placeholder="Type a message..." autocomplete="off">
       <button class="mab" id="chatSendBtn" style="margin: 0; padding: 0 20px;">Send</button>
     </div>
+    <input type="file" id="chatImgInput" accept="image/*" style="display:none">
     
-    <button class="mcl" id="chatMCL" style="margin-top: 16px;">Close</button>
+    <button class="mab red" id="chatClearBtn" style="width: 100%; margin-top: 16px; display: none;">Clear All Messages</button>
+    <button class="mcl" id="chatMCL" style="margin-top: 12px;">Close</button>
   </div>
 </div>
 
 <div class="mo" id="cMo">
   <div class="ms">
     <div class="mh"></div><div class="mt">Menu & Settings</div>
+    
+    <div class="m-divider"></div>
+    <div class="mt" style="font-size: 16px; margin-bottom: 16px;">App Color Theme</div>
+    <div class="rep-select" id="accentSelect" style="margin-bottom: 16px;">
+      <div class="rep-current" id="accentCurrent">Pink &#9662;</div>
+      <div class="rep-dropdown" id="accentDropdown"></div>
+    </div>
     
     <div class="m-divider"></div>
     <div class="mt" style="font-size: 16px; margin-bottom: 16px;">Admin Access</div>
@@ -358,6 +376,38 @@ const firebaseConfig = {
 let db = null, isSyncing = false;
 try { firebase.initializeApp(firebaseConfig); db = firebase.database(); } catch(e) { console.warn("Firebase not configured."); }
 
+// --- ACCENT COLORS ---
+var accents = {
+  pink: { name: 'Pink', c: '#c2185b', d: '#a0174c', rgb: '194, 24, 91' },
+  blue: { name: 'Blue', c: '#1565c0', d: '#0d47a1', rgb: '21, 101, 192' },
+  green: { name: 'Green', c: '#2e7d32', d: '#1b5e20', rgb: '46, 125, 50' },
+  purple: { name: 'Purple', c: '#7b1fa2', d: '#4a148c', rgb: '123, 31, 162' },
+  orange: { name: 'Orange', c: '#e65100', d: '#bf360c', rgb: '230, 81, 0' },
+  red: { name: 'Red', c: '#c62828', d: '#b71c1c', rgb: '198, 40, 40' },
+  teal: { name: 'Teal', c: '#00897b', d: '#00695c', rgb: '0, 137, 123' },
+  cyan: { name: 'Cyan', c: '#0288d1', d: '#01579b', rgb: '2, 136, 209' },
+  indigo: { name: 'Indigo', c: '#3949ab', d: '#1a237e', rgb: '57, 73, 171' },
+  brown: { name: 'Brown', c: '#5d4037', d: '#3e2723', rgb: '93, 64, 55' },
+  blueGrey: { name: 'Blue Grey', c: '#546e7a', d: '#37474f', rgb: '84, 110, 122' }
+};
+var currentAccent = 'pink';
+try { currentAccent = localStorage.getItem('emma-accent') || 'pink'; } catch(e) {}
+
+function applyAccent() {
+  var a = accents[currentAccent] || accents.pink;
+  document.documentElement.style.setProperty('--accent', a.c);
+  document.documentElement.style.setProperty('--accent-hover', a.d);
+  document.documentElement.style.setProperty('--accent-rgb', a.rgb);
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', a.c);
+  
+  var accCurr = document.getElementById('accentCurrent');
+  if (accCurr) {
+    accCurr.innerHTML = '<span style="display:flex; align-items:center; gap:12px;"><span style="width:20px; height:20px; border-radius:6px; background:'+a.c+'; display:inline-block;"></span>'+a.name+'</span> &#9662;';
+  }
+}
+applyAccent();
+
 var darkMode = false;
 try { darkMode = localStorage.getItem('emma-dm') === 'true'; } catch(e) {}
 var isAdmin = false;
@@ -367,8 +417,7 @@ var liveMsg = { text: "", ts: 0 };
 var lastSeenMsgTs = 0;
 try { lastSeenMsgTs = parseInt(localStorage.getItem('emma-msg-ts')) || 0; } catch(e) {}
 
-// Chat Role
-var currentRole = 'Admin'; // Default for admin app
+var currentRole = 'Admin';
 try { currentRole = localStorage.getItem('emma-chat-role') || 'Admin'; } catch(e) {}
 
 var _now=new Date();
@@ -380,21 +429,29 @@ var dayN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var fullDayN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 var CL=[
-  {n:'Indigo',g:'#4f46e5',f:'#4f46e5',darkText:false},
-  {n:'Blue',g:'#0ea5e9',f:'#0ea5e9',darkText:false},
-  {n:'Emerald',g:'#10b981',f:'#10b981',darkText:false},
-  {n:'Amber',g:'#f59e0b',f:'#f59e0b',darkText:false},
-  {n:'Rose',g:'#e11d48',f:'#e11d48',darkText:false},
-  {n:'Violet',g:'#8b5cf6',f:'#8b5cf6',darkText:false},
-  {n:'Teal',g:'#14b8a6',f:'#14b8a6',darkText:false},
-  {n:'Slate',g:'#64748b',f:'#64748b',darkText:false}
+  {n:'Red',g:'linear-gradient(135deg,#e63946,#ef5350)',f:'#e63946',darkText:false},
+  {n:'Orange',g:'linear-gradient(135deg,#ef6c00,#ffa726)',f:'#ef6c00',darkText:false},
+  {n:'Amber',g:'linear-gradient(135deg,#fbc02d,#fdd835)',f:'#fbc02d',darkText:true},
+  {n:'Lime',g:'linear-gradient(135deg,#c0ca33,#d4e157)',f:'#c0ca33',darkText:true},
+  {n:'Green',g:'linear-gradient(135deg,#7cb342,#aed581)',f:'#7cb342',darkText:false},
+  {n:'Teal',g:'linear-gradient(135deg,#00897b,#26a69a)',f:'#00897b',darkText:false},
+  {n:'Cyan',g:'linear-gradient(135deg,#00acc1,#26c6da)',f:'#00acc1',darkText:true},
+  {n:'Blue',g:'linear-gradient(135deg,#1e88e5,#42a5f5)',f:'#1e88e5',darkText:false},
+  {n:'Indigo',g:'linear-gradient(135deg,#3949ab,#5c6bc0)',f:'#3949ab',darkText:false},
+  {n:'Purple',g:'linear-gradient(135deg,#8e24aa,#ab47bc)',f:'#8e24aa',darkText:false},
+  {n:'Pink',g:'linear-gradient(135deg,#d81b60,#e91e63)',f:'#d81b60',darkText:false},
+  {n:'Slate',g:'linear-gradient(135deg,#546e7a,#78909c)',f:'#546e7a',darkText:false}
 ];
 var pc=0;
 
 var cSt=document.createElement('style');cSt.id='cs';
 (function(){
   var s='';
-  for(var i=0;i<CL.length;i++) { s+='.b-c-'+i+'{background:'+CL[i].g+'; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,0.2)}'; }
+  for(var i=0;i<CL.length;i++) {
+    var txtCol2 = CL[i].darkText ? '#1a1a1a' : '#fff';
+    var sh2 = (txtCol2==='#fff') ? '0 1px 1px rgba(0,0,0,0.2)' : 'none';
+    s+='.b-c-'+i+'{background:'+CL[i].g+'; color:'+txtCol2+'; text-shadow:'+sh2+'}';
+  }
   cSt.textContent=s;
 })();
 document.head.appendChild(cSt);
@@ -414,10 +471,9 @@ function sC(){ try{localStorage.setItem('emma-e',JSON.stringify(cE))}catch(e){} 
 function sRep(){ try{localStorage.setItem('emma-rep',JSON.stringify(rE))}catch(e){} uploadToCloud(); }
 function eK(m,d){return YR+'-'+(m+1)+'-'+d}
 
-// Updated uploadToCloud to NOT overwrite chatMessages
 function uploadToCloud() { 
   if (!db) return; 
-  db.ref('calendarData').set({ c: cE, r: rE, d: rD, m: liveMsg }); 
+  db.ref('calendarData').set({ c: cE, r: rE, d: rD, m: liveMsg, a: currentAccent }); 
 }
 
 function listenForCloudUpdates() {
@@ -428,21 +484,20 @@ function listenForCloudUpdates() {
     if (data) {
       cE = data.c || {}; rE = data.r || []; rD = data.d || {};
       if (data.m) liveMsg = data.m;
+      if (data.a) {
+        currentAccent = data.a;
+        try { localStorage.setItem('emma-accent', currentAccent); } catch(e) {}
+        applyAccent();
+      }
       try{localStorage.setItem('emma-e',JSON.stringify(cE));}catch(e){}
       try{localStorage.setItem('emma-rd',JSON.stringify(rD));}catch(e){}
       try{localStorage.setItem('emma-rep',JSON.stringify(rE));}catch(e){}
     }
     applyTheme(cM); 
-    
-    // Check for new live message
     if (liveMsg && liveMsg.ts > lastSeenMsgTs) {
         lastSeenMsgTs = liveMsg.ts;
         try { localStorage.setItem('emma-msg-ts', lastSeenMsgTs); } catch(e) {}
-        if (liveMsg.text && liveMsg.text.trim() !== "") {
-            // Optional: showMsgBubble(liveMsg.text); if you want the bubble back
-        }
     }
-    
     isSyncing = false;
   }, (error) => { console.error('Firebase read failed:', error); isSyncing = false; });
 }
@@ -451,13 +506,18 @@ function listenForCloudUpdates() {
 function updateRoleUI() {
   document.getElementById('roleUserBtn').classList.toggle('active', currentRole === 'User');
   document.getElementById('roleAdminBtn').classList.toggle('active', currentRole === 'Admin');
+  document.getElementById('chatClearBtn').style.display = (currentRole === 'Admin') ? 'block' : 'none';
+  document.getElementById('chatAttachBtn').style.display = (currentRole === 'Admin') ? 'flex' : 'none';
 }
 
-function sendChat() {
+function sendChat(imgData) {
   var inp = document.getElementById('chatInput');
   var txt = inp.value.trim();
-  if(!txt || !db) return;
-  db.ref('chatMessages').push({ sender: currentRole, text: txt, timestamp: Date.now() });
+  if(!txt && !imgData) return;
+  if(!db) return;
+  var msgObj = { sender: currentRole, text: txt, timestamp: Date.now() };
+  if(imgData) msgObj.img = imgData;
+  db.ref('chatMessages').push(msgObj);
   inp.value = '';
 }
 
@@ -465,10 +525,29 @@ function listenForChat() {
   if (!db) return;
   db.ref('chatMessages').limitToLast(100).on('value', (snapshot) => {
     var arr = [];
+    var unread = 0;
+    var chatOpen = document.getElementById('chatMo').classList.contains('sh');
     snapshot.forEach((child) => {
-      arr.push(child.val());
+      var msg = child.val();
+      arr.push(msg);
+      if (msg.timestamp > lastSeenMsgTs && !chatOpen) {
+        unread++;
+      }
     });
     arr.sort((a,b) => a.timestamp - b.timestamp);
+    
+    if (chatOpen) {
+      lastSeenMsgTs = Date.now();
+      try { localStorage.setItem('emma-msg-ts', lastSeenMsgTs); } catch(e) {}
+      unread = 0;
+    }
+    
+    var badge = document.getElementById('chatBadge');
+    if (badge) {
+      badge.innerText = unread > 9 ? '9+' : unread;
+      badge.style.display = unread > 0 ? 'flex' : 'none';
+    }
+    
     renderChat(arr);
   });
 }
@@ -481,11 +560,35 @@ function renderChat(arr) {
     var isMe = (msg.sender === currentRole);
     var cls = isMe ? 'me' : 'them';
     var senderLabel = isMe ? 'You ('+msg.sender+')' : msg.sender;
-    html += '<div class="chat-msg '+cls+'"><div class="chat-sender">'+senderLabel+'</div><div class="chat-text">'+msg.text+'</div></div>';
+    var imgHtml = msg.img ? '<img src="'+msg.img+'" class="chat-img" onclick="window.open(this.src, \'_blank\')" />' : '';
+    var textHtml = msg.text ? '<div class="chat-text">'+msg.text+'</div>' : '';
+    html += '<div class="chat-msg '+cls+'"><div class="chat-sender">'+senderLabel+'</div>'+imgHtml+textHtml+'</div>';
   }
   if(!arr.length) html = '<div style="text-align:center; color:var(--text-muted); margin:auto; font-weight:500;">No messages yet. Say hi!</div>';
   scroll.innerHTML = html;
   scroll.scrollTop = scroll.scrollHeight;
+}
+
+function handleImgUpload(file) {
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext('2d');
+      var maxW = 800, maxH = 800;
+      var w = img.width, h = img.height;
+      if (w > h) { if (w > maxW) { h *= maxW / w; w = maxW; } }
+      else { if (h > maxH) { w *= maxH / h; h = maxH; } }
+      canvas.width = w; canvas.height = h;
+      ctx.drawImage(img, 0, 0, w, h);
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+      sendChat(dataUrl);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 function formatTime(t) {
@@ -712,11 +815,34 @@ function initEvents(){
     darkBtn.innerText = darkMode ? 'Enable Light Mode' : 'Enable Dark Mode';
   });
 
+  var accentDropdown = document.getElementById('accentDropdown');
+  if (accentDropdown) {
+    var accentHtml = '';
+    Object.keys(accents).forEach(function(key) {
+      var a = accents[key];
+      accentHtml += '<div class="rep-item" data-accent="'+key+'" style="display:flex; align-items:center; gap:12px;">'+
+                    '<span style="width:20px; height:20px; border-radius:6px; background:'+a.c+'; display:inline-block;"></span>'+a.name+'</div>';
+    });
+    accentDropdown.innerHTML = accentHtml;
+    
+    setupDropdown('accentCurrent', 'accentDropdown');
+
+    accentDropdown.querySelectorAll('.rep-item').forEach(function(item) {
+      item.addEventListener('click', function() {
+        var key = this.getAttribute('data-accent');
+        currentAccent = key;
+        try { localStorage.setItem('emma-accent', key); } catch(e) {}
+        applyAccent();
+        closeAllDropdowns();
+        uploadToCloud(); 
+      });
+    });
+  }
+
   updateAdminUI();
   document.getElementById('loginBtn').addEventListener('click', function(){ document.getElementById('cMo').classList.remove('sh'); document.getElementById('loginMo').classList.add('sh'); });
   document.getElementById('loginCloseBtn').addEventListener('click', function(){ document.getElementById('loginMo').classList.remove('sh'); });
   
-  // Password Eye Toggle
   document.getElementById('pwdToggle').addEventListener('click', function() {
     var passInput = document.getElementById('loginPass');
     var eyeOpen = document.getElementById('eyeOpen');
@@ -732,9 +858,8 @@ function initEvents(){
     }
   });
 
-  // Updated Login Logic
   document.getElementById('loginSubmitBtn').addEventListener('click', function(){
-    var user = document.getElementById('loginUser').value.toUpperCase().trim(); // Case-insensitive username
+    var user = document.getElementById('loginUser').value.toUpperCase().trim();
     var pass = document.getElementById('loginPass').value;
     if (user === 'ADMIN' && pass === '0000') {
       isAdmin = true;
@@ -752,9 +877,13 @@ function initEvents(){
     document.getElementById('cMo').classList.remove('sh');
   });
   
-  // --- CHAT LISTENERS ---
   document.getElementById('chatBtn').addEventListener('click', function() {
     document.getElementById('chatMo').classList.add('sh');
+    var badge = document.getElementById('chatBadge');
+    badge.style.display = 'none'; 
+    badge.innerText = '0';
+    lastSeenMsgTs = Date.now();
+    try { localStorage.setItem('emma-msg-ts', lastSeenMsgTs); } catch(e) {}
   });
   document.getElementById('chatMCL').addEventListener('click', function() {
     document.getElementById('chatMo').classList.remove('sh');
@@ -762,7 +891,7 @@ function initEvents(){
   document.getElementById('chatMo').addEventListener('click', function(ev) {
     if(ev.target === this) this.classList.remove('sh');
   });
-  document.getElementById('chatSendBtn').addEventListener('click', sendChat);
+  document.getElementById('chatSendBtn').addEventListener('click', function() { sendChat(); });
   document.getElementById('chatInput').addEventListener('keydown', function(ev) {
     if(ev.key === 'Enter') sendChat();
   });
@@ -770,13 +899,26 @@ function initEvents(){
     currentRole = 'User';
     try { localStorage.setItem('emma-chat-role', 'User'); } catch(e) {}
     updateRoleUI();
-    listenForChat(); // Re-render to update 'me' vs 'them'
+    listenForChat();
   });
   document.getElementById('roleAdminBtn').addEventListener('click', function() {
     currentRole = 'Admin';
     try { localStorage.setItem('emma-chat-role', 'Admin'); } catch(e) {}
     updateRoleUI();
     listenForChat();
+  });
+  document.getElementById('chatClearBtn').addEventListener('click', function() {
+    if (confirm('Are you sure you want to clear ALL messages? This cannot be undone.')) {
+      db.ref('chatMessages').remove();
+    }
+  });
+  document.getElementById('chatAttachBtn').addEventListener('click', function() {
+    document.getElementById('chatImgInput').click();
+  });
+  document.getElementById('chatImgInput').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if(file) handleImgUpload(file);
+    e.target.value = '';
   });
   updateRoleUI();
   
