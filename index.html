@@ -40,7 +40,33 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
 .nav .ml{font-weight:600;font-size:clamp(15px,4vw,18px);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--text);background:var(--card);padding:12px 24px;border-radius:12px;border:1px solid var(--border);transition:border-color 0.2s, color 0.2s;}
 .nav .ml:active{transform:scale(.97)}
 
-.broadcast-banner {margin: 0 16px 12px; padding: 14px 16px; background: var(--accent); color: #fff; border-radius: 10px; font-size: 14px; font-weight: 500; text-align: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2); display: none;}
+.msg-bubble {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
+  right: 16px;
+  max-width: 75%;
+  background: var(--card);
+  color: var(--text);
+  padding: 14px 18px;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  z-index: 250;
+  opacity: 0;
+  transform: translateY(20px) scale(0.9);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  display: none;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--accent);
+}
+.msg-bubble.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  display: block;
+  pointer-events: auto;
+  cursor: pointer;
+}
 
 .cw{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative;z-index:1;overscroll-behavior:contain}
 .dh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 8px;margin-bottom:8px}
@@ -69,7 +95,7 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
 .menu-btn:hover, .quick-view-btn:hover{color:var(--accent);border-color:var(--accent)}
 .mo{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .mo.sh{opacity:1;pointer-events:auto}
-.ms{background:var(--card);border-radius:24px 24px 0 0;padding:24px 24px calc(24px + env(safe-area-inset-bottom,0px));width:100%;max-width:500px;max-height:85vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);border:1px solid var(--border);border-bottom:none;}
+.ms{background:var(--card);border-radius:24px 24px 0 0;padding:24px 24px calc(24px + env(safe-area-inset-bottom,0px));width: 100%;max-width:500px;max-height:85vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);border:1px solid var(--border);border-bottom:none;}
 .mo.sh .ms{transform:translateY(0)}
 .mh{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
 .mt{font-weight:700;font-size:20px;margin-bottom:6px;color:var(--text);letter-spacing:-0.5px}
@@ -129,12 +155,18 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
 .dl-group:last-child{border-bottom:none} .dl-group:hover{background:var(--bg)}
 .dl-group-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
 .dl-circle{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;background:var(--bg);color:var(--text);border:1px solid var(--border);}
-.dl-date-text{font-family:'Inter',sans-serif;font-weight:600;font-size:16px;color:var(--text)}
+.dl-date-text{font-family:'Inter',sans-serif;font-weight: 600;font-size:16px;color:var(--text)}
 .dl-pills{display:flex;flex-wrap:wrap;gap:8px;padding-left:50px}
 .dl-pill{padding:6px 12px;border-radius:6px;font-size:13px;font-weight:600;color:#fff;line-height:1.3; display:flex; align-items:center; gap:6px;}
 .dl-pill.cancelled { background: #ef4444 !important; color: #fff !important; text-decoration: line-through; }
 .dl-pill.past { opacity: 0.6; } .dl-pill .pill-time { font-size: 11px; opacity: 0.8; font-weight: 700; }
 .dl-empty{text-align:center;padding:40px 16px;font-family:'Inter',sans-serif;font-weight:500;font-size:15px;color:var(--text-muted)}
+
+/* Password Input Wrapper for Eye Icon */
+.pwd-wrap { position: relative; width: 100%; margin-bottom: 24px; }
+.pwd-wrap .mi { margin-bottom: 0; padding-right: 48px; }
+.pwd-toggle { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-muted); width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+
 @media(min-width:420px){ .app{max-width:480px;margin:0 auto} }
 @media(min-width:520px){ .app{max-width:560px} .c{min-height:clamp(68px,12vw,84px);padding:10px} .c .n{font-size:clamp(16px,2.8vw,20px)} .c .b{font-size:clamp(10px,1.6vw,12px);padding:5px 8px} .dh,.grid-wrap{gap:8px;padding-left:12px;padding-right:12px} .dht{font-size:14px;padding:12px 0} }
 @media(min-width:640px){ .app{max-width:640px} .hdr{padding:20px 24px 16px}.hdr h1{font-size:28px} .c{min-height:clamp(80px,11vw,96px);padding:12px;border-radius:14px;gap:6px} .c .n{font-size:clamp(18px,2.4vw,22px)} .c .b{font-size:clamp(11px,1.3vw,13px);padding:6px 10px;border-radius:8px} .dht{font-size:15px;padding:12px 0;border-radius:10px} .dh,.grid-wrap{gap:10px;padding-left:16px;padding-right:16px} .nav button{width:48px;height:48px;font-size:24px}.nav .ml{font-size:22px;padding:14px 28px} .ms{max-width:600px} .dl-circle{width:48px;height:48px;font-size:20px;border-radius:14px} .dl-date-text{font-size:20px}.dl-pill{font-size:16px;padding:10px 18px} }
@@ -165,7 +197,6 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
     <div class="ml" id="mLbl"></div>
     <button id="nB" aria-label="Next month">&#9654;</button>
   </div>
-  <div class="broadcast-banner" id="broadcastBanner"></div>
   <div class="cw" id="cw">
     <div class="dh" id="dh"></div>
     <div class="grid-wrap" id="gridWrap">
@@ -176,6 +207,8 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
   </div>
   <div class="safe-bottom"></div>
 </div>
+
+<div class="msg-bubble" id="msgBubble"><div id="msgBubbleText"></div></div>
 
 <div class="mo" id="mo">
   <div class="ms">
@@ -234,11 +267,11 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
   <div class="ms">
     <div class="mh"></div><div class="mt">Menu & Settings</div>
     
-    <div id="broadcastSection" style="display:none;">
+    <div id="liveMsgSection" style="display:none;">
       <div class="m-divider"></div>
-      <div class="mt" style="font-size: 16px; margin-bottom: 16px;">Broadcast Message</div>
-      <input class="mi" id="broadcastInput" type="text" placeholder="Message for all users..." style="margin-bottom: 12px;">
-      <button class="mab" id="saveBroadcastBtn" style="width: 100%; margin-bottom: 16px;">Save Message</button>
+      <div class="mt" style="font-size: 16px; margin-bottom: 16px;">Send Live Message</div>
+      <input class="mi" id="liveMsgInput" type="text" placeholder="Message for all users..." style="margin-bottom: 12px;">
+      <button class="mab" id="sendLiveMsgBtn" style="width: 100%; margin-bottom: 16px;">Send Bubble</button>
     </div>
 
     <div class="m-divider"></div>
@@ -264,8 +297,16 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,-apple-syste
   <div class="ms" style="text-align:center;">
     <div class="mh"></div><div class="mt">Admin Login</div><div class="md">Enter credentials to add or delete events.</div>
     <input class="mi" id="loginUser" type="text" placeholder="Username" style="margin-bottom: 12px; text-align: center;">
-    <input class="mi" id="loginPass" type="password" placeholder="Password" style="margin-bottom: 24px; text-align: center;">
-    <button class="mab" id="loginSubmitBtn" style="width: 100%;">Login</button>
+    
+    <div class="pwd-wrap">
+      <input class="mi" id="loginPass" type="password" placeholder="Password" style="text-align: center; margin-bottom: 0;">
+      <div class="pwd-toggle" id="pwdToggle">
+        <svg id="eyeOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        <svg id="eyeClosed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+      </div>
+    </div>
+    
+    <button class="mab" id="loginSubmitBtn" style="width: 100%; margin-top: 12px;">Login</button>
     <div id="loginError" style="color: #ef4444; margin-top: 12px; font-size: 14px; font-weight: 500; min-height: 20px;"></div>
     <button class="mcl" id="loginCloseBtn">Close</button>
   </div>
@@ -312,7 +353,10 @@ var darkMode = false;
 try { darkMode = localStorage.getItem('emma-dm') === 'true'; } catch(e) {}
 var isAdmin = false;
 try { isAdmin = localStorage.getItem('emma-admin') === 'true'; } catch(e) {}
-var broadcastMsg = "";
+
+var liveMsg = { text: "", ts: 0 };
+var lastSeenMsgTs = 0;
+try { lastSeenMsgTs = parseInt(localStorage.getItem('emma-msg-ts')) || 0; } catch(e) {}
 
 var _now=new Date();
 var cM=_now.getMonth(), YR=_now.getFullYear(), fr=false;
@@ -357,7 +401,11 @@ function sC(){ try{localStorage.setItem('emma-e',JSON.stringify(cE))}catch(e){} 
 function sRep(){ try{localStorage.setItem('emma-rep',JSON.stringify(rE))}catch(e){} uploadToCloud(); }
 function eK(m,d){return YR+'-'+(m+1)+'-'+d}
 
-function uploadToCloud() { if (!db || isSyncing) return; db.ref('calendarData').set({ c: cE, r: rE, d: rD, b: broadcastMsg }); }
+function uploadToCloud() { 
+  if (!db) return; 
+  db.ref('calendarData').set({ c: cE, r: rE, d: rD, m: liveMsg }); 
+}
+
 function listenForCloudUpdates() {
   if (!db) return;
   db.ref('calendarData').on('value', (snapshot) => {
@@ -365,27 +413,40 @@ function listenForCloudUpdates() {
     const data = snapshot.val();
     if (data) {
       cE = data.c || {}; rE = data.r || []; rD = data.d || {};
-      if (data.b !== undefined) broadcastMsg = data.b;
+      if (data.m) liveMsg = data.m;
       try{localStorage.setItem('emma-e',JSON.stringify(cE));}catch(e){}
       try{localStorage.setItem('emma-rd',JSON.stringify(rD));}catch(e){}
       try{localStorage.setItem('emma-rep',JSON.stringify(rE));}catch(e){}
     }
     applyTheme(cM); 
-    updateBroadcastUI();
+    
+    // Check for new live message
+    if (liveMsg && liveMsg.ts > lastSeenMsgTs) {
+        lastSeenMsgTs = liveMsg.ts;
+        try { localStorage.setItem('emma-msg-ts', lastSeenMsgTs); } catch(e) {}
+        if (liveMsg.text && liveMsg.text.trim() !== "") {
+            showMsgBubble(liveMsg.text);
+        }
+    }
+    
     isSyncing = false;
   }, (error) => { console.error('Firebase read failed:', error); isSyncing = false; });
 }
 
-function updateBroadcastUI() {
-    var banner = document.getElementById('broadcastBanner');
-    var input = document.getElementById('broadcastInput');
-    if(input) input.value = broadcastMsg;
-    if (broadcastMsg && broadcastMsg.trim() !== "") {
-        banner.style.display = 'block';
-        banner.textContent = broadcastMsg;
-    } else {
-        banner.style.display = 'none';
-    }
+function showMsgBubble(text) {
+    var bubble = document.getElementById('msgBubble');
+    document.getElementById('msgBubbleText').textContent = text;
+    bubble.classList.add('show');
+    
+    // Auto-hide after 6 seconds
+    setTimeout(function() {
+        bubble.classList.remove('show');
+    }, 6000);
+    
+    // Tap to dismiss
+    bubble.onclick = function() {
+        bubble.classList.remove('show');
+    };
 }
 
 function formatTime(t) {
@@ -579,7 +640,7 @@ function setupDropdown(currentId, dropdownId) {
 function updateAdminUI() {
   document.getElementById('loginBtn').style.display = isAdmin ? 'none' : 'block';
   document.getElementById('logoutBtn').style.display = isAdmin ? 'block' : 'none';
-  document.getElementById('broadcastSection').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('liveMsgSection').style.display = isAdmin ? 'block' : 'none';
 }
 
 function initEvents(){
@@ -616,8 +677,27 @@ function initEvents(){
   updateAdminUI();
   document.getElementById('loginBtn').addEventListener('click', function(){ document.getElementById('cMo').classList.remove('sh'); document.getElementById('loginMo').classList.add('sh'); });
   document.getElementById('loginCloseBtn').addEventListener('click', function(){ document.getElementById('loginMo').classList.remove('sh'); });
+  
+  // Password Eye Toggle
+  document.getElementById('pwdToggle').addEventListener('click', function() {
+    var passInput = document.getElementById('loginPass');
+    var eyeOpen = document.getElementById('eyeOpen');
+    var eyeClosed = document.getElementById('eyeClosed');
+    if (passInput.type === "password") {
+      passInput.type = "text";
+      eyeOpen.style.display = 'none';
+      eyeClosed.style.display = 'block';
+    } else {
+      passInput.type = "password";
+      eyeOpen.style.display = 'block';
+      eyeClosed.style.display = 'none';
+    }
+  });
+
+  // Updated Login Logic
   document.getElementById('loginSubmitBtn').addEventListener('click', function(){
-    var user = document.getElementById('loginUser').value, pass = document.getElementById('loginPass').value;
+    var user = document.getElementById('loginUser').value.toUpperCase().trim(); // Case-insensitive username
+    var pass = document.getElementById('loginPass').value;
     if (user === 'ADMIN' && pass === '0000') {
       isAdmin = true;
       try { localStorage.setItem('emma-admin', 'true'); } catch(e) {}
@@ -626,6 +706,7 @@ function initEvents(){
       updateAdminUI();
     } else { document.getElementById('loginError').textContent = 'Invalid username or password.'; }
   });
+  
   document.getElementById('logoutBtn').addEventListener('click', function(){
     isAdmin = false;
     try { localStorage.removeItem('emma-admin'); } catch(e) {}
@@ -633,9 +714,11 @@ function initEvents(){
     document.getElementById('cMo').classList.remove('sh');
   });
   
-  document.getElementById('saveBroadcastBtn').addEventListener('click', function() {
-    broadcastMsg = document.getElementById('broadcastInput').value;
-    uploadToCloud(); // Save to Firebase
+  document.getElementById('sendLiveMsgBtn').addEventListener('click', function() {
+    var text = document.getElementById('liveMsgInput').value;
+    liveMsg = { text: text, ts: Date.now() };
+    uploadToCloud(); // Push to Firebase instantly
+    document.getElementById('liveMsgInput').value = '';
     document.getElementById('cMo').classList.remove('sh');
   });
   
